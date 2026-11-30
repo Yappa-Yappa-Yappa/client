@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { History, Settings, Star, TrendingUp, User, Users, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import Logout from "../../pages/auth/Logout";
 import FooterLinks from "./FooterLinks";
+import { getDrawerItems } from "../../config/menuItems";
 
 export default function MobileDrawer({ open, onClose }) {
   const { user } = useAuth();
@@ -22,18 +23,7 @@ export default function MobileDrawer({ open, onClose }) {
 
   if (!user) return null;
 
-  const links = [
-    { icon: User, label: "Profile", path: `/profile/${user.username}` },
-    {
-      icon: Users,
-      label: "Yappers",
-      path: `/friend/${user.username}/following`,
-    },
-    { icon: Star, label: "Favorite", path: "/favorite" },
-    // { icon: History, label: "History", path: "/history" },
-    { icon: TrendingUp, label: "Trending", path: "/trend" },
-    { icon: Settings, label: "Settings", path: "/setting" },
-  ];
+  const links = getDrawerItems(user);
 
   // Rendered in a portal because the sticky feed header uses backdrop-blur,
   // which would otherwise trap this fixed element inside the header.

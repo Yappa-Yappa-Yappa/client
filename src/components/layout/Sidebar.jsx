@@ -1,16 +1,4 @@
-import {
-  Bell,
-  History,
-  Home,
-  MessageCircle,
-  MoreHorizontal,
-  Search,
-  Settings,
-  Star,
-  TrendingUp,
-  User,
-  Users,
-} from "lucide-react";
+import { Bell, Home, MessageCircle, MoreHorizontal, Search, User } from "lucide-react";
 import { useState } from "react";
 import { useEffect } from "react";
 import { io } from "socket.io-client";
@@ -19,6 +7,7 @@ import { getUnreadConversationCount } from "../../api/conversation";
 import { useAuth } from "../../hooks/useAuth";
 import { useNotifications } from "../../hooks/useNotifications";
 import Logout from "../../pages/auth/Logout";
+import { getSidebarItems } from "../../config/menuItems";
 
 const socketUrl = import.meta.env.VITE_BACKEND_URL?.replace(/\/api\/?$/, "");
 const mobileGlassClass =
@@ -61,58 +50,7 @@ export default function Sidebar() {
       socket?.disconnect();
     };
   }, [accessToken, user?.id]);
-  const navItems = [
-    {
-      icon: <Home className="w-6 h-6 shrink-0" />,
-      label: "Home",
-      path: "/home",
-    },
-    {
-      icon: <Search className="w-6 h-6 shrink-0" />,
-      label: "Search",
-      path: "/search",
-    },
-    {
-      icon: <Bell className="w-6 h-6 shrink-0" />,
-      label: "Notification",
-      path: "/notification",
-    },
-    {
-      icon: <MessageCircle className="w-6 h-6 shrink-0" />,
-      label: "Yap",
-      path: "/chat",
-    },
-    {
-      icon: <Users className="w-6 h-6 shrink-0" />,
-      label: "Yappers",
-      path: `/friend/${user.username}/following`,
-    },
-    {
-      icon: <Star className="w-6 h-6 shrink-0" />,
-      label: "Favorite",
-      path: "/favorite",
-    },
-    // {
-    //   icon: <History className="w-6 h-6 shrink-0" />,
-    //   label: "History",
-    //   path: "/history",
-    // },
-    {
-      icon: <TrendingUp className="w-6 h-6 shrink-0" />,
-      label: "Trending",
-      path: "/trend",
-    },
-    {
-      icon: <User className="w-6 h-6 shrink-0" />,
-      label: "Profile",
-      path: `/profile/${user.username}`,
-    },
-    {
-      icon: <Settings className="w-6 h-6 shrink-0" />,
-      label: "Setting",
-      path: "/setting",
-    },
-  ];
+  const navItems = getSidebarItems(user);
 
   return (
     <>
@@ -160,7 +98,7 @@ export default function Sidebar() {
               {/* Group icon and text together */}
               <div className="flex min-w-0 flex-1 items-center justify-center gap-0 lg:justify-start lg:gap-3">
                 <span className="relative flex h-6 w-6 shrink-0 items-center justify-center">
-                  {item.icon}
+                  <item.icon className="h-6 w-6 shrink-0" />
 
                   {item.label === "Notification" && unreadCount > 0 && (
                     <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-center text-[9px] font-bold leading-none text-white">
