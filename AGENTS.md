@@ -8,6 +8,7 @@ This repository is a React 19 single-page client built with Vite and Tailwind CS
 - `src/pages/` contains route-level screens, with authentication pages under `auth/`, profile tabs under `profile/`, settings screens under `setting/`, legal pages under `legal/`, and other screens (including the feed, `Feed.jsx`) at the pages root.
 - `src/components/` contains reusable UI and layout components, including route guards in the root.
 - `src/errors/` contains fallback and error views used by the router.
+- `src/config/menuItems.js` is the single list of navigation entries used by the sidebar (`components/layout/Sidebar.jsx`) and the mobile drawer (`MobileDrawer.jsx`). Add menu items there, not in those components.
 - `src/api/` contains Axios configuration and endpoint modules; `src/contexts/` and `src/hooks/` contain shared auth state and hooks.
 - `src/index.css`, `tailwind.config.js`, and `postcss.config.js` define styling.
 - `public/` contains static files served unchanged, such as icons and the favicon.
