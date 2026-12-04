@@ -54,7 +54,11 @@ export default function Chat() {
 
   // A conversation only counts as seen when it is actually on screen: the tab
   // is visible and, on mobile, the message pane is not hidden by the list.
+  // The conversation that is auto-selected when /chat loads does not count
+  // until the user opens, clicks into or replies to one.
+  const engagedRef = useRef(false);
   const canMarkRead = () =>
+    engagedRef.current &&
     document.visibilityState === "visible" &&
     (!showListRef.current || window.matchMedia("(min-width: 768px)").matches);
 
@@ -113,6 +117,7 @@ export default function Chat() {
   useEffect(() => {
     if (!location.state?.conversationId) return undefined;
     const selectionId = window.setTimeout(() => {
+      engagedRef.current = true;
       setActiveId(location.state.conversationId);
       setShowConversationList(false);
     }, 0);
@@ -268,7 +273,14 @@ export default function Chat() {
     (conversation) => conversation.id === activeId,
   );
 
+  const engage = () => {
+    if (engagedRef.current) return;
+    engagedRef.current = true;
+    markActiveRead();
+  };
+
   const selectConversation = (conversationId) => {
+    engagedRef.current = true;
     setActiveId(conversationId);
     setShowConversationList(false);
     navigate("/chat", {
@@ -421,6 +433,8 @@ export default function Chat() {
         </div>
       </aside>
       <section
+        onClick={engage}
+        onFocus={engage}
         className={`${showConversationList ? "hidden md:flex" : "flex"} relative min-h-0 min-w-0 flex-1 flex-col overflow-hidden`}
       >
         {listCollapsed && !activeConversation && (
@@ -532,13 +546,13 @@ export default function Chat() {
                                   className="h-3 w-3 text-sky-300"
                                   aria-label="Seen"
                                 />
-                              ) : status === "delivered" ? (
-                                <CheckCheck
-                                  className="h-3 w-3 opacity-50"
-                                  aria-label="Delivered"
-                                />
                               ) : (
-                                <Check className="h-3 w-3" aria-label="Sent" />
+                                <Check
+                                  className="h-3 w-3"
+                                  aria-label={
+                                    status === "delivered" ? "Delivered" : "Sent"
+                                  }
+                                />
                               ))}
                           </span>
                         </div>
