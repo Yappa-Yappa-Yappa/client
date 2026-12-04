@@ -50,6 +50,38 @@ export default function Chat() {
   const socketRef = useRef(null);
   const activeIdRef = useRef(null);
   const bottomRef = useRef(null);
+  const showListRef = useRef(showConversationList);
+
+  // A conversation only counts as seen when it is actually on screen: the tab
+  // is visible and, on mobile, the message pane is not hidden by the list.
+  const canMarkRead = () =>
+    document.visibilityState === "visible" &&
+    (!showListRef.current || window.matchMedia("(min-width: 768px)").matches);
+
+  const markActiveRead = useCallback(() => {
+    if (!activeIdRef.current || !canMarkRead()) return;
+    socketRef.current?.emit("conversation:read", {
+      conversationId: activeIdRef.current,
+    });
+    setConversations((current) =>
+      current.map((conversation) =>
+        conversation.id === activeIdRef.current
+          ? { ...conversation, unreadCount: 0 }
+          : conversation,
+      ),
+    );
+  }, []);
+
+  useEffect(() => {
+    showListRef.current = showConversationList;
+    if (!showConversationList) markActiveRead();
+  }, [showConversationList, markActiveRead]);
+
+  useEffect(() => {
+    document.addEventListener("visibilitychange", markActiveRead);
+    return () =>
+      document.removeEventListener("visibilitychange", markActiveRead);
+  }, [markActiveRead]);
 
   const loadConversations = useCallback(async () => {
     setLoading(true);
@@ -106,16 +138,7 @@ export default function Chat() {
         .then((response) => {
           if (!cancelled) {
             setMessages(response.data?.messages || []);
-            setConversations((current) =>
-              current.map((conversation) =>
-                conversation.id === activeId
-                  ? { ...conversation, unreadCount: 0 }
-                  : conversation,
-              ),
-            );
-            socketRef.current?.emit("conversation:read", {
-              conversationId: activeId,
-            });
+            markActiveRead();
           }
         })
         .catch(() => {
@@ -136,7 +159,7 @@ export default function Chat() {
         conversationId: activeId,
       });
     };
-  }, [activeId]);
+  }, [activeId, markActiveRead]);
 
   useEffect(() => {
     if (!accessToken || !socketUrl) return undefined;
@@ -184,6 +207,7 @@ export default function Chat() {
       const isActiveConversation =
         message.conversationId === activeIdRef.current;
       const isOwnMessage = message.senderId === currentUser?.id;
+      const isViewing = isActiveConversation && canMarkRead();
       if (!isOwnMessage) {
         socket.emit("message:delivered", { messageId: message.id });
       }
@@ -195,7 +219,7 @@ export default function Chat() {
                   ...conversation,
                   lastMessage: message,
                   unreadCount:
-                    isOwnMessage || isActiveConversation
+                    isOwnMessage || isViewing
                       ? 0
                       : (conversation.unreadCount || 0) + 1,
                 }
@@ -208,7 +232,7 @@ export default function Chat() {
         ),
       );
       if (isActiveConversation) {
-        if (!isOwnMessage) {
+        if (!isOwnMessage && isViewing) {
           socket.emit("conversation:read", {
             conversationId: message.conversationId,
           });
@@ -505,12 +529,12 @@ export default function Chat() {
                                 />
                               ) : status === "seen" ? (
                                 <CheckCheck
-                                  className="h-3 w-3 text-indigo-200"
+                                  className="h-3 w-3 text-sky-300"
                                   aria-label="Seen"
                                 />
                               ) : status === "delivered" ? (
                                 <CheckCheck
-                                  className="h-3 w-3"
+                                  className="h-3 w-3 opacity-50"
                                   aria-label="Delivered"
                                 />
                               ) : (
