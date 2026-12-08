@@ -131,10 +131,11 @@ sequenceDiagram
 
 ## Features worth knowing
 
-- Posts with several images show them in a swipeable carousel (`ImageCarousel`); a single image shows at full size, and clicking any image opens the full-size viewer (`ImageLightbox`).
+- Post images (`ImageCarousel`): one image is never cropped, two sit side by side, and three or more form a horizontal scroll strip. Clicking an image on the post page or feed opens the full-size viewer (`ImageLightbox`).
 - Deleting a post or comment asks for confirmation first (`ConfirmDeleteModal`).
 - Posts can be reported from the feed and the post page (`ReportModal`). The API also accepts reports for comments and users, but the app does not offer those yet. Admins review reports in the admin dashboard.
-- Real-time chat with delivery and read receipts uses `socket.io-client`.
+- Real-time chat uses `socket.io-client`. A message shows one tick until it is seen, then two. It counts as seen only when the recipient has opened or clicked into the conversation and the tab is visible.
+- Search suggests similar people or hashtags when nothing matches exactly.
 - The app is installable as a PWA (`vite-plugin-pwa`). After a deploy, the old service worker can keep serving cached files until you reload twice or clear site data.
 - Light, dark, and system themes (`ThemeContext`).
 
