@@ -1,9 +1,13 @@
 import { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+
 export default function ImageCarousel({ images, onImageClick, className = '' }) {
   const trackRef = useRef(null)
-  const [index, setIndex] = useState(0)
+  const [canScrollLeft, setCanScrollLeft] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(false)
+  const [firstRatio, setFirstRatio] = useState(null)
   const count = images.length
 
   const stop = (event) => event.stopPropagation()
@@ -13,95 +17,127 @@ export default function ImageCarousel({ images, onImageClick, className = '' }) 
     onImageClick?.(i)
   }
 
-  // A single image is shown at its full size, no carousel needed.
+  const handleFirstLoad = (event) => {
+    const { naturalWidth, naturalHeight } = event.currentTarget
+    if (naturalWidth && naturalHeight) {
+      setFirstRatio(naturalWidth / naturalHeight)
+    }
+  }
+
+  // A single image is never cropped; the wrapper shrinks to fit it.
   if (count === 1) {
     return (
-      <button
-        type="button"
-        onClick={(event) => openImage(event, 0)}
-        className={`block w-full cursor-pointer overflow-hidden rounded-2xl border border-black/10 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-950 ${className}`}
-      >
-        <img
-          src={images[0]}
-          alt="Attachment"
-          className="block h-auto max-h-[70vh] w-full object-contain"
-        />
-      </button>
+      <div className={`max-w-[520px] ${className}`}>
+        <button
+          type="button"
+          onClick={(event) => openImage(event, 0)}
+          className="block w-fit max-w-full cursor-pointer"
+        >
+          <img
+            src={images[0]}
+            alt="Attachment"
+            className="block max-h-[510px] max-w-full rounded-2xl border border-black/10 object-contain dark:border-neutral-800"
+          />
+        </button>
+      </div>
     )
   }
 
-  const scrollToIndex = (next) => {
-    const track = trackRef.current
-    if (!track) return
-    track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' })
+  // Two images sit side by side, like on X.
+  if (count === 2) {
+    return (
+      <div className={`max-w-[520px] ${className}`}>
+        <div
+          style={{
+            aspectRatio: firstRatio ? clamp(firstRatio * 2, 4 / 3, 2) : 16 / 9,
+          }}
+          className="grid w-full grid-cols-2 grid-rows-1 gap-0.5 overflow-hidden rounded-2xl border border-black/10 dark:border-neutral-800"
+        >
+          {images.map((src, i) => (
+            <button
+              type="button"
+              key={`${src}-${i}`}
+              onClick={(event) => openImage(event, i)}
+              className="h-full min-h-0 w-full cursor-pointer overflow-hidden bg-neutral-100 dark:bg-neutral-950"
+            >
+              <img
+                src={src}
+                alt={`Attachment ${i + 1} of ${count}`}
+                onLoad={i === 0 ? handleFirstLoad : undefined}
+                className="h-full w-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+    )
   }
 
-  const handleScroll = () => {
+  // 3+ images: a horizontal strip where each image keeps its own width.
+  const updateArrows = () => {
     const track = trackRef.current
-    if (!track || !track.clientWidth) return
-    setIndex(Math.round(track.scrollLeft / track.clientWidth))
+    if (!track) return
+    const { scrollLeft, scrollWidth, clientWidth } = track
+    setCanScrollLeft(scrollLeft > 0)
+    // 1px of slack: zoomed screens report fractional scroll positions.
+    setCanScrollRight(scrollWidth - clientWidth - scrollLeft > 1)
+  }
+
+  const scrollStrip = (event, direction) => {
+    stop(event)
+    const track = trackRef.current
+    if (!track) return
+    track.scrollBy({
+      left: direction * track.clientWidth * 0.8,
+      behavior: 'smooth',
+    })
   }
 
   return (
-    <div
-      className={`relative overflow-hidden rounded-2xl border border-black/10 dark:border-neutral-800 ${className}`}
-    >
-      <div
-        ref={trackRef}
-        onScroll={handleScroll}
-        className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {images.map((src, i) => (
+    <div className={`w-full min-w-0 ${className}`}>
+      <div className="relative">
+        <div
+          ref={trackRef}
+          onScroll={updateArrows}
+          className="flex snap-x snap-mandatory gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {images.map((src, i) => (
+            <button
+              type="button"
+              key={`${src}-${i}`}
+              onClick={(event) => openImage(event, i)}
+              className="shrink-0 cursor-pointer snap-start"
+            >
+              <img
+                src={src}
+                alt={`Attachment ${i + 1} of ${count}`}
+                onLoad={updateArrows}
+                className="block h-[300px] w-auto max-w-none rounded-2xl border border-black/10 object-cover dark:border-neutral-800 sm:h-[410px]"
+              />
+            </button>
+          ))}
+        </div>
+
+        {canScrollLeft && (
           <button
             type="button"
-            key={`${src}-${i}`}
-            onClick={(event) => openImage(event, i)}
-            className="flex h-80 w-full shrink-0 snap-center cursor-pointer items-center justify-center bg-neutral-100 dark:bg-neutral-950"
+            aria-label="Scroll images left"
+            onClick={(event) => scrollStrip(event, -1)}
+            className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80 sm:block"
           >
-            <img
-              src={src}
-              alt={`Attachment ${i + 1} of ${count}`}
-              className="h-full w-full object-contain"
-            />
+            <ChevronLeft className="h-4 w-4" />
           </button>
-        ))}
-      </div>
-
-      {index > 0 && (
-        <button
-          type="button"
-          aria-label="Previous image"
-          onClick={(event) => {
-            stop(event)
-            scrollToIndex(index - 1)
-          }}
-          className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80 sm:block"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-      )}
-      {index < count - 1 && (
-        <button
-          type="button"
-          aria-label="Next image"
-          onClick={(event) => {
-            stop(event)
-            scrollToIndex(index + 1)
-          }}
-          className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80 sm:block"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      )}
-      <div className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/40 px-2 py-1">
-        {images.map((_, i) => (
-          <span
-            key={i}
-            className={`h-1.5 w-1.5 rounded-full ${
-              i === index ? 'bg-white' : 'bg-white/40'
-            }`}
-          />
-        ))}
+        )}
+        {canScrollRight && (
+          <button
+            type="button"
+            aria-label="Scroll images right"
+            onClick={(event) => scrollStrip(event, 1)}
+            className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80 sm:block"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        )}
       </div>
     </div>
   )

@@ -137,6 +137,15 @@ export default function Feed({ feedType = "for-you" }) {
 
   const fileInputRef = useRef(null);
   const loadingMoreRef = useRef(false);
+  const composerRef = useRef(null);
+
+  // Grow the composer with its content (and shrink it back after posting).
+  useEffect(() => {
+    const textarea = composerRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [postText]);
 
   useEffect(() => {
     if (!openMenuPostId) return;
@@ -605,11 +614,12 @@ export default function Feed({ feedType = "for-you" }) {
               )}
             </div>
             <textarea
+              ref={composerRef}
               value={postText}
               onChange={(e) => setPostText(e.target.value)}
               placeholder="What's happening? Start yapping..."
-              rows={3}
-              className="min-w-0 flex-1 resize-none bg-transparent text-base leading-relaxed text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 dark:placeholder:text-neutral-500"
+              rows={1}
+              className="max-h-[400px] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent text-base leading-relaxed text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 dark:placeholder:text-neutral-500"
             />
           </div>
 
