@@ -1,5 +1,5 @@
 import { FileText, LoaderCircle, Search as SearchIcon, UserRound, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { searchUserOrPost } from "../api/search";
 import LinkifiedText from "../components/LinkifiedText";
@@ -26,6 +26,38 @@ import HighlightedText from "../components/HighlightedText";
 //     );
 //   });
 
+function UserRow({ user, query }) {
+  return (
+    <Link
+      to={`/profile/${user.username}`}
+      className="flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+    >
+      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-indigo-500/20 text-center font-bold text-indigo-600 dark:text-indigo-300">
+        {user.imageUrl ? (
+          <img
+            src={user.imageUrl}
+            alt={user.name || "Yapper"}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <span className="flex h-full items-center justify-center">
+            {(user.name || user.username || "Y")[0].toUpperCase()}
+          </span>
+        )}
+      </div>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+          <HighlightedText text={user.name || "Yapper"} query={query} />
+        </p>
+        <p className="truncate text-xs text-neutral-500">
+          @
+          <HighlightedText text={user.username || "yapper"} query={query} />
+        </p>
+      </div>
+    </Link>
+  );
+}
+
 export default function Search() {
   const [searchParams] = useSearchParams();
   const queryFromUrl = searchParams.get("q") || "";
@@ -37,6 +69,8 @@ export default function Search() {
   const [error, setError] = useState("");
   const [loadingMore, setLoadingMore] = useState(null);
   const navigate = useNavigate();
+  // Only the newest search may update the page; older replies are ignored.
+  const latestRequestRef = useRef(0);
 
   useEffect(() => {
     // URL searches can be submitted from the persistent right sidebar while
@@ -46,11 +80,13 @@ export default function Search() {
   }, [queryFromUrl]);
 
   const runSearch = useCallback(async (value) => {
+    const requestId = ++latestRequestRef.current;
     const trimmedQuery = value.trim();
     if (!trimmedQuery) {
       setSearchedQuery("");
       setResults({ users: [], posts: [] });
       setError("");
+      setLoading(false);
       return;
     }
 
@@ -59,13 +95,15 @@ export default function Search() {
 
     try {
       const response = await searchUserOrPost(trimmedQuery);
+      if (requestId !== latestRequestRef.current) return;
       setResults(response.data || { users: [], posts: [] });
       setSearchedQuery(trimmedQuery);
     } catch (requestError) {
+      if (requestId !== latestRequestRef.current) return;
       setResults({ users: [], posts: [] });
       setError(requestError.response?.data?.message || "Could not complete your search.");
     } finally {
-      setLoading(false);
+      if (requestId === latestRequestRef.current) setLoading(false);
     }
   }, []);
 
@@ -75,6 +113,8 @@ export default function Search() {
   }, [query, runSearch]);
 
   const clearSearch = () => {
+    latestRequestRef.current += 1;
+    setLoading(false);
     setQuery("");
     setSearchedQuery("");
     setResults({ users: [], posts: [] });
@@ -83,11 +123,13 @@ export default function Search() {
 
   const loadMore = async (type) => {
     setLoadingMore(type);
+    const requestId = latestRequestRef.current;
     try {
       const response = await searchUserOrPost(searchedQuery, {
         type,
         skip: results[type].length,
       });
+      if (requestId !== latestRequestRef.current) return;
       const data = response.data;
       setResults((prev) => ({
         ...prev,
@@ -99,6 +141,7 @@ export default function Search() {
         hasMorePosts: type === "posts" ? data.hasMorePosts : prev.hasMorePosts,
       }));
     } catch (requestError) {
+      if (requestId !== latestRequestRef.current) return;
       setError(requestError.response?.data?.message || "Could not load more results.");
     } finally {
       setLoadingMore(null);
@@ -112,7 +155,13 @@ export default function Search() {
   ];
   const visibleUsers = activeTab === "posts" ? [] : results.users;
   const visiblePosts = activeTab === "users" ? [] : results.posts;
-  const hasResults = visibleUsers.length > 0 || visiblePosts.length > 0;
+  const suggestions = activeTab === "posts" ? [] : (results.suggestions ?? []);
+  const tagSuggestions = activeTab === "users" ? [] : (results.tagSuggestions ?? []);
+  const hasResults =
+    visibleUsers.length > 0 ||
+    visiblePosts.length > 0 ||
+    suggestions.length > 0 ||
+    tagSuggestions.length > 0;
 
   return (
     <section className="w-full">
@@ -194,37 +243,7 @@ export default function Search() {
                   </h2>
                   <div className="space-y-1">
                     {visibleUsers.map((user) => (
-                      <Link
-                        key={user.id}
-                        to={`/profile/${user.username}`}
-                        className="flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-black/5 dark:hover:bg-white/5"
-                      >
-                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-indigo-500/20 text-center font-bold text-indigo-600 dark:text-indigo-300">
-                          {user.imageUrl ? (
-                            <img
-                              src={user.imageUrl}
-                              alt={user.name || "Yapper"}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <span className="flex h-full items-center justify-center">
-                              {(user.name || user.username || "Y")[0].toUpperCase()}
-                            </span>
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                            <HighlightedText text={user.name || "Yapper"} query={searchedQuery} />
-                          </p>
-                          <p className="truncate text-xs text-neutral-500">
-                            @
-                            <HighlightedText
-                              text={user.username || "yapper"}
-                              query={searchedQuery}
-                            />
-                          </p>
-                        </div>
-                      </Link>
+                      <UserRow key={user.id} user={user} query={searchedQuery} />
                     ))}
                   </div>
                   {results.hasMoreUsers && (
@@ -237,6 +256,45 @@ export default function Search() {
                       {loadingMore === "users" ? "Loading..." : "See more"}
                     </button>
                   )}
+                </div>
+              )}
+
+              {suggestions.length > 0 && (
+                <div>
+                  <h2 className="text-xs font-bold uppercase tracking-wide text-neutral-500">
+                    Did you mean
+                  </h2>
+                  <p className="mb-2 mt-1 text-xs text-neutral-500">
+                    No people match “{searchedQuery}” exactly.
+                  </p>
+                  <div className="space-y-1">
+                    {suggestions.map((user) => (
+                      <UserRow key={user.id} user={user} query={searchedQuery} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tagSuggestions.length > 0 && (
+                <div>
+                  <h2 className="text-xs font-bold uppercase tracking-wide text-neutral-500">
+                    Did you mean
+                  </h2>
+                  <p className="mb-2 mt-1 text-xs text-neutral-500">
+                    No posts match “{searchedQuery}” exactly.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {tagSuggestions.map((tag) => (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => setQuery(tag)}
+                        className="rounded-full bg-indigo-500/10 px-3 py-1.5 text-sm font-semibold text-indigo-600 hover:bg-indigo-500/20 dark:text-indigo-400"
+                      >
+                        {tag}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
