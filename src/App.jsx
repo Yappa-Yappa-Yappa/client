@@ -36,6 +36,7 @@ import Privacy from "./pages/legal/Privacy";
 import Cookies from "./pages/legal/Cookies";
 import Accessibility from "./pages/legal/Accessibility";
 import About from "./pages/legal/About";
+import Liked from "./pages/Liked";
 
 export default function App() {
   return (
@@ -84,10 +85,15 @@ function AppRoutes() {
         <Route path="chat" element={<Chat />} />
         <Route path="friend/:username/followers" element={<Friend />} />
         <Route path="friend/:username/following" element={<Friend />} />
-        <Route path="history" element={<History />} />
         <Route path="trend" element={<Trending />} />
         <Route path="suggestions" element={<Suggestions />} />
-        <Route path="favorite" element={<Favorite />} />
+
+        {/* History */}
+        <Route path="history" element={<History />}>
+          <Route index element={<Navigate to="favorites" replace />} />
+          <Route path="favorites" element={<Favorite />} />
+          <Route path="likes" element={<Liked />} />
+        </Route>
 
         {/* Profile */}
         <Route path="profile/:username" element={<Profile />}>

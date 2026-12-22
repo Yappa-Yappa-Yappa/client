@@ -1,10 +1,10 @@
 import {
   Bell,
+  History,
   Home,
   MessageCircle,
   Search,
   Settings,
-  Star,
   TrendingUp,
   User,
   Users,
@@ -28,7 +28,7 @@ const MENU_ITEMS = [
     path: (user) => `/friend/${user.username}/following`,
     drawer: { order: 2 },
   },
-  { label: "Favorite", icon: Star, path: "/favorite", drawer: { order: 3 } },
+  { label: "History", icon: History, path: "/history", drawer: { order: 3, label: "History" } },
   { label: "Trending", icon: TrendingUp, path: "/trend", drawer: { order: 4 } },
   {
     label: "Profile",
