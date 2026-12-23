@@ -5,8 +5,7 @@ export function GlassCard() {
       /* Light Mode */
       bg-white/80 border border-black/10 text-neutral-900 shadow-xl shadow-indigo-500/5
       /* Dark Mode */
-      dark:bg-white/[0.03] dark:border-white/10 dark:text-neutral-100 dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.5)]
-      backdrop-blur-xl"
+      dark:bg-white/[0.03] dark:border-white/10 dark:text-neutral-100 dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.5)]"
     >
       <h3 className="text-xl font-semibold tracking-tight">
         Glassmorphic Card

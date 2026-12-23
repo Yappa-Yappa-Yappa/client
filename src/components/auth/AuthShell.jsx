@@ -18,7 +18,7 @@ export default function AuthShell({ children, title, description }) {
           <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full border border-fuchsia-300/10 bg-fuchsia-500/20 blur-3xl" />
 
           <div className="relative z-10 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 p-2 ring-1 ring-white/20 backdrop-blur-md">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 p-2 ring-1 ring-white/20">
               <img src={YapLogo} alt="Yappa logo" className="h-full w-full object-contain" />
             </div>
             <span className="text-xl font-bold tracking-tight">Yappa Yappa</span>
@@ -39,7 +39,7 @@ export default function AuthShell({ children, title, description }) {
                 {description}
               </p>
             </div>
-            <div className="flex max-w-md items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 text-sm text-indigo-50/90 backdrop-blur-md">
+            <div className="flex max-w-md items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 text-sm text-indigo-50/90">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-300/15 text-emerald-200">
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </span>

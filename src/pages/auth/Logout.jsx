@@ -85,7 +85,7 @@ export default function Logout({
       {isLogoutConfirmOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm dark:bg-black/80"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 p-4 dark:bg-black/80"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget && !isLoggingOut) {
                 setIsLogoutConfirmOpen(false);

@@ -7,7 +7,7 @@ export default function NotFound() {
       <div className="pointer-events-none absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-indigo-400/20 blur-3xl dark:bg-indigo-500/15" />
       <div className="pointer-events-none absolute -right-24 bottom-1/4 h-72 w-72 rounded-full bg-fuchsia-400/15 blur-3xl dark:bg-fuchsia-500/15" />
 
-      <section className="relative w-full max-w-xl overflow-hidden rounded-[2rem] border border-indigo-500/15 bg-white/75 px-6 py-10 text-center shadow-2xl shadow-indigo-500/10 backdrop-blur-xl dark:border-indigo-400/15 dark:bg-white/[0.04] dark:shadow-black/30 sm:px-12 sm:py-14">
+      <section className="relative w-full max-w-xl overflow-hidden rounded-[2rem] border border-indigo-500/15 bg-white/90 px-6 py-10 text-center shadow-2xl shadow-indigo-500/10 dark:border-indigo-400/15 dark:bg-white/[0.04] dark:shadow-black/30 sm:px-12 sm:py-14">
         <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/25 dark:from-indigo-400 dark:to-violet-500">
           <Compass className="h-10 w-10" strokeWidth={1.8} aria-hidden="true" />
           <Sparkles className="absolute -right-2 -top-2 h-6 w-6 rotate-12 text-fuchsia-400 dark:text-fuchsia-300" strokeWidth={2.2} aria-hidden="true" />

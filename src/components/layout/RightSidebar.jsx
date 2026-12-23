@@ -97,7 +97,7 @@ export default function RightSidebar() {
     <aside className="sticky top-0 z-20 hidden h-screen w-[280px] shrink-0 space-y-4 overflow-y-auto border-l border-black/10 px-4 pb-6 pt-4 dark:border-neutral-800 lg:block xl:w-[320px] xl:px-6">
       <form
         onSubmit={handleSearch}
-        className="flex items-center gap-3 rounded-full border border-black/10 bg-white/70 px-4 py-3 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05]"
+        className="flex items-center gap-3 rounded-full border border-black/10 bg-white/90 px-4 py-3 shadow-sm dark:border-white/10 dark:bg-white/[0.05]"
       >
         <Search className="h-4 w-4 shrink-0 text-neutral-400" />
         <input
@@ -109,7 +109,7 @@ export default function RightSidebar() {
         />
       </form>
 
-      <section className="overflow-hidden rounded-2xl border border-black/10 bg-white/70 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+      <section className="overflow-hidden rounded-2xl border border-black/10 bg-white/90 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
         <div className="flex items-center gap-2 border-b border-black/5 px-4 py-4 dark:border-white/10">
           <Flame className="h-5 w-5 text-orange-500" />
           <h2 className="font-bold tracking-tight text-neutral-900 dark:text-white">
@@ -161,7 +161,7 @@ export default function RightSidebar() {
         )}
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-black/10 bg-white/70 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+      <section className="overflow-hidden rounded-2xl border border-black/10 bg-white/90 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
         <div className="flex items-center gap-2 border-b border-black/5 px-4 py-4 dark:border-white/10">
           <UserPlus className="h-5 w-5 text-indigo-500" />
           <h2 className="font-bold tracking-tight text-neutral-900 dark:text-white">

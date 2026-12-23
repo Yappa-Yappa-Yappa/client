@@ -2,7 +2,7 @@ export default function FeedSkeleton() {
   return (
     <div className="w-full mx-auto space-y-0 animate-pulse">
       {/* Create Post Input Card Skeleton */}
-      <div className="p-4 bg-white/70 dark:bg-neutral-900/80 border border-black/10 dark:border-neutral-800 backdrop-blur-xl shadow-sm">
+      <div className="p-4 bg-white/90 dark:bg-neutral-900/80 border border-black/10 dark:border-neutral-800 shadow-sm">
         {/* Input Area Placeholder */}
         <div className="h-16 w-full bg-neutral-200 dark:bg-neutral-800 rounded-xl mb-3" />
 

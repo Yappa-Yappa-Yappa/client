@@ -540,7 +540,7 @@ export default function Feed({ feedType = "for-you" }) {
   return (
     <div className="w-full mx-auto space-y-0">
       {/* Laptop/iPad */}
-      <div className="sticky hidden top-0 z-10 md:flex h-[53px] w-full items-stretch border-b border-black/10 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-[#050508]/70">
+      <div className="sticky hidden top-0 z-10 md:flex h-[53px] w-full items-stretch border-b border-black/10 bg-white/90 dark:border-white/10 dark:bg-[#050508]/90">
         {feedTabs.map((tab) => (
           <FeedTab
             key={tab.type}
@@ -552,7 +552,7 @@ export default function Feed({ feedType = "for-you" }) {
       </div>
 
       {/* Mobile */}
-      <div className="md:hidden sticky top-0 z-10 flex flex-col min-h-[100px] w-full items-stretch border-b border-black/10 bg-white/70 pt-[env(safe-area-inset-top)] backdrop-blur-xl dark:border-white/10 dark:bg-[#050508]/70">
+      <div className="md:hidden sticky top-0 z-10 flex flex-col min-h-[100px] w-full items-stretch border-b border-black/10 bg-white/90 pt-[env(safe-area-inset-top)] dark:border-white/10 dark:bg-[#050508]/90">
         <div className="flex h-[50px] w-full items-center justify-between px-5 pt-4">
           <button
             type="button"
@@ -597,7 +597,7 @@ export default function Feed({ feedType = "for-you" }) {
       />
 
       {/* Create Post Input Card */}
-      <div className="p-4 bg-white/70 dark:bg-neutral-900/80 border border-black/10 dark:border-neutral-800 backdrop-blur-xl shadow-sm dark:shadow-xl transition-colors">
+      <div className="p-4 bg-white/90 dark:bg-neutral-900/80 border border-black/10 dark:border-neutral-800 shadow-sm dark:shadow-xl transition-colors">
         <form onSubmit={handlePostSubmit}>
           <div className="flex items-start gap-3">
             <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-indigo-500/20 text-center font-bold text-indigo-600 dark:text-indigo-300">
@@ -655,7 +655,7 @@ export default function Feed({ feedType = "for-you" }) {
                   <button
                     type="button"
                     onClick={() => handleRemoveImage(index)}
-                    className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 hover:bg-black text-white transition-colors backdrop-blur-md"
+                    className="absolute top-2 right-2 p-1.5 rounded-full bg-black/90 hover:bg-black text-white transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>

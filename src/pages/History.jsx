@@ -11,7 +11,7 @@ export default function History() {
 
   return (
     <div className="w-full">
-      <div className="sticky top-0 z-10 border-b border-black/10 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-[#050508]/70">
+      <div className="sticky top-0 z-10 border-b border-black/10 bg-white/90 dark:border-white/10 dark:bg-[#050508]/90">
         <div className="flex h-[53px] items-center gap-6 px-4">
           <button
             onClick={() => navigate(-1)}

@@ -11,7 +11,7 @@ import { getSidebarItems } from "../../config/menuItems";
 
 const socketUrl = import.meta.env.VITE_BACKEND_URL?.replace(/\/api\/?$/, "");
 const mobileGlassClass =
-  "border border-white/60 bg-white/55 backdrop-blur-2xl backdrop-saturate-150 dark:border-white/20 dark:bg-neutral-900/55";
+  "border border-white/60 bg-white/90 backdrop-saturate-150 dark:border-white/20 dark:bg-neutral-900/90";
 
 export default function Sidebar() {
   const location = useLocation();
@@ -59,8 +59,7 @@ export default function Sidebar() {
       /* Light Mode */
       bg-neutral-100 text-neutral-900
       /* Dark Mode */
-      dark:bg-[#050508] dark:text-neutral-100
-      backdrop-blur-xl"
+      dark:bg-[#050508] dark:text-neutral-100"
       >
         {/* Ambient Lighting Glows */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-36 h-36 bg-indigo-500/10 dark:bg-indigo-600/20 rounded-full blur-[70px] pointer-events-none" />
@@ -88,7 +87,7 @@ export default function Sidebar() {
                   isActive
                     ? /* Active State */
                       "bg-indigo-600/10 text-indigo-600 border border-indigo-500/20 font-semibold shadow-sm " +
-                      "dark:bg-white/[0.08] dark:text-white dark:border-white/15 dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] backdrop-blur-md"
+                      "dark:bg-white/[0.08] dark:text-white dark:border-white/15 dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]"
                     : /* Inactive Hover State */
                       "text-neutral-600 hover:text-black hover:bg-black/5 " +
                       "dark:text-neutral-400 dark:hover:text-white dark:hover:bg-white/[0.04] border border-transparent"

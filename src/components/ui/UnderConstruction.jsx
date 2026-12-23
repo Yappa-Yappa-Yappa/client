@@ -3,7 +3,7 @@ import { Construction, Sparkles } from "lucide-react";
 export default function UnderConstruction() {
   return (
     <section className="flex min-h-[60vh] items-center justify-center px-2 py-10 sm:px-6 sm:py-16">
-      <div className="relative w-full max-w-xl overflow-hidden rounded-[2rem] border border-indigo-500/15 bg-white/75 px-6 py-10 text-center shadow-2xl shadow-indigo-500/10 backdrop-blur-xl dark:border-indigo-400/15 dark:bg-white/[0.04] dark:shadow-black/30 sm:px-12 sm:py-14">
+      <div className="relative w-full max-w-xl overflow-hidden rounded-[2rem] border border-indigo-500/15 bg-white/90 px-6 py-10 text-center shadow-2xl shadow-indigo-500/10 dark:border-indigo-400/15 dark:bg-white/[0.04] dark:shadow-black/30 sm:px-12 sm:py-14">
         <div className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-indigo-400/20 blur-3xl dark:bg-indigo-500/20" />
         <div className="pointer-events-none absolute -bottom-24 -left-20 h-52 w-52 rounded-full bg-fuchsia-400/15 blur-3xl dark:bg-fuchsia-500/15" />
 

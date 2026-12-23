@@ -140,7 +140,7 @@ export default function Favorite() {
                         alt=""
                         className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                       />
-                      <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-xs text-white backdrop-blur-sm">
+                      <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-black/90 px-2 py-1 text-xs text-white">
                         <ImageIcon className="h-3.5 w-3.5" />
                         {post.images.length}
                       </div>
