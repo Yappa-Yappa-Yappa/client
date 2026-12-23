@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Camera, LoaderCircle, X } from "lucide-react";
 import { changeBio, changeName, changeUsername } from "../api/user";
+import { optimizeImage } from "../utils/image";
 
 const fieldClass =
   "peer w-full rounded-md border border-neutral-300 bg-transparent px-3 pb-2 pt-6 text-[15px] outline-none transition focus:border-indigo-500 dark:border-neutral-700 dark:text-neutral-100";
@@ -143,7 +144,7 @@ export default function EditProfileModal({
               <div className="relative h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-indigo-100 dark:border-neutral-950 dark:bg-indigo-950">
                 {profile.imageUrl ? (
                   <img
-                    src={profile.imageUrl}
+                    src={optimizeImage(profile.imageUrl, 96)}
                     alt={profile.name || "Profile"}
                     className="h-full w-full object-cover"
                   />

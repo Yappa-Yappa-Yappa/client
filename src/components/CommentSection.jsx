@@ -22,6 +22,7 @@ import { useAuth } from "../hooks/useAuth";
 import { getRateLimitMessage } from "../utils/errors";
 import ConfirmDeleteModal from "./ConfirmDeleteModal";
 import ImageLightbox from "./ImageLightbox";
+import { optimizeImage } from "../utils/image";
 
 const relativeTime = (value) => {
   const seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
@@ -307,7 +308,7 @@ export default function CommentSection({ postId }) {
                     <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-indigo-500/20 text-center text-xs font-bold text-indigo-600 dark:text-indigo-300">
                       {author.imageUrl ? (
                         <img
-                          src={author.imageUrl}
+                          src={optimizeImage(author.imageUrl, 96)}
                           alt={author.name || "Yapper"}
                           className="h-full w-full object-cover"
                         />
@@ -385,8 +386,12 @@ export default function CommentSection({ postId }) {
                                   aria-label="Open comment image"
                                 >
                                   <img
-                                    src={image.url}
+                                    src={optimizeImage(image.url)}
                                     alt="Comment attachment"
+                                    width="900"
+                                    height="600"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="h-20 w-full object-cover transition hover:scale-105"
                                   />
                                 </button>

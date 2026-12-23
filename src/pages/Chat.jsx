@@ -15,6 +15,7 @@ import { io } from "socket.io-client";
 import { getConversationMessages, getConversations } from "../api/conversation";
 import { useAuth } from "../hooks/useAuth";
 import ChatSkeleton from "../components/ChatSkeleton";
+import { optimizeImage } from "../utils/image";
 
 const socketUrl = import.meta.env.VITE_BACKEND_URL?.replace(/\/api\/?$/, "");
 
@@ -405,7 +406,7 @@ export default function Chat() {
                 >
                   {conversation.participant?.imageUrl ? (
                     <img
-                      src={conversation.participant.imageUrl}
+                      src={optimizeImage(conversation.participant.imageUrl, 96)}
                       alt={conversation.participant.name || "Profile"}
                       className="h-full w-full object-cover"
                     />
@@ -489,7 +490,7 @@ export default function Chat() {
                   <div className="w-11 h-11 overflow-hidden rounded-full bg-indigo-500/50">
                     {activeConversation.participant?.imageUrl ? (
                       <img
-                        src={activeConversation.participant.imageUrl}
+                        src={optimizeImage(activeConversation.participant.imageUrl, 96)}
                         alt={activeConversation.participant.name || "Profile"}
                         className="h-full w-full object-cover"
                       />

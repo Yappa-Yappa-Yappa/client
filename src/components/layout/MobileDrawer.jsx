@@ -6,6 +6,7 @@ import { useAuth } from "../../hooks/useAuth";
 import Logout from "../../pages/auth/Logout";
 import FooterLinks from "./FooterLinks";
 import { getDrawerItems } from "../../config/menuItems";
+import { optimizeImage } from "../../utils/image";
 
 export default function MobileDrawer({ open, onClose }) {
   const { user } = useAuth();
@@ -58,7 +59,7 @@ export default function MobileDrawer({ open, onClose }) {
         <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-500 text-xl font-bold text-white">
           {user.imageUrl ? (
             <img
-              src={user.imageUrl}
+              src={optimizeImage(user.imageUrl, 96)}
               alt={user.name || "Profile"}
               className="h-full w-full object-cover"
             />

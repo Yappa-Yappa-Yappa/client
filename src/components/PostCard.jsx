@@ -11,12 +11,13 @@ import {
   Share2,
   Trash2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { repostPost, removeRepost } from "../api/repost";
 import { getRateLimitMessage } from "../utils/errors";
 import { showErrorToast } from "../utils/toast";
+import { optimizeImage } from "../utils/image";
 import ConfirmDeleteModal from "./ConfirmDeleteModal";
 import ExpandableText from "./ExpandableText";
 
@@ -35,7 +36,7 @@ const formatRelativeTime = (dateValue) => {
   return `${Math.floor(seconds / 31536000)}y ago`;
 };
 
-export default function PostCard({
+function PostCard({
   post,
   currentUser,
   openMenuPostId,
@@ -169,7 +170,7 @@ export default function PostCard({
         >
           <div className="w-10 h-10 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center font-bold text-white text-sm shadow-md">
             {avatarUrl ? (
-              <img src={avatarUrl} alt={authorName} className="h-full w-full object-cover" />
+              <img src={optimizeImage(avatarUrl, 96)} alt={authorName} className="h-full w-full object-cover" />
             ) : (
               authorName[0]?.toUpperCase()
             )}
@@ -361,3 +362,5 @@ export default function PostCard({
     </article>
   );
 }
+
+export default memo(PostCard);

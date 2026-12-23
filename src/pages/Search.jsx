@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { searchUserOrPost } from "../api/search";
 import LinkifiedText from "../components/LinkifiedText";
 import HighlightedText from "../components/HighlightedText";
+import { optimizeImage } from "../utils/image";
 
 // const urlPattern = /(https?:\/\/[^\s]+|www\.[^\s]+)/g;
 
@@ -35,7 +36,7 @@ function UserRow({ user, query }) {
       <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-indigo-500/20 text-center font-bold text-indigo-600 dark:text-indigo-300">
         {user.imageUrl ? (
           <img
-            src={user.imageUrl}
+            src={optimizeImage(user.imageUrl, 96)}
             alt={user.name || "Yapper"}
             className="h-full w-full object-cover"
           />
@@ -323,9 +324,11 @@ export default function Search() {
                         >
                           {image ? (
                             <img
-                              src={image}
+                              src={optimizeImage(image)}
                               alt=""
-                              className="h-16 w-16 shrink-0 rounded-lg object-cover"
+                              loading="lazy"
+                              decoding="async"
+                              className="block h-auto w-16 max-h-[70vh] shrink-0 rounded-lg object-contain"
                             />
                           ) : (
                             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-500">
@@ -337,7 +340,7 @@ export default function Search() {
                               <div className="h-5 w-5 shrink-0 overflow-hidden rounded-full bg-indigo-500/20 text-center text-[10px] font-bold leading-5 text-indigo-600 dark:text-indigo-300">
                                 {post.user?.imageUrl ? (
                                   <img
-                                    src={post.user.imageUrl}
+                                    src={optimizeImage(post.user.imageUrl, 96)}
                                     alt={post.user.name || "Yapper"}
                                     className="h-full w-full object-cover"
                                   />

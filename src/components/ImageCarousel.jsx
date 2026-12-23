@@ -1,13 +1,11 @@
 import { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { optimizeImage } from '../utils/image'
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
-
-export default function ImageCarousel({ images, onImageClick, className = '' }) {
+export default function ImageCarousel({ images, onImageClick, className = '', eagerFirstImage = false }) {
   const trackRef = useRef(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
-  const [firstRatio, setFirstRatio] = useState(null)
   const count = images.length
 
   const stop = (event) => event.stopPropagation()
@@ -17,13 +15,6 @@ export default function ImageCarousel({ images, onImageClick, className = '' }) 
     onImageClick?.(i)
   }
 
-  const handleFirstLoad = (event) => {
-    const { naturalWidth, naturalHeight } = event.currentTarget
-    if (naturalWidth && naturalHeight) {
-      setFirstRatio(naturalWidth / naturalHeight)
-    }
-  }
-
   // A single image is never cropped; the wrapper shrinks to fit it.
   if (count === 1) {
     return (
@@ -31,12 +22,14 @@ export default function ImageCarousel({ images, onImageClick, className = '' }) 
         <button
           type="button"
           onClick={(event) => openImage(event, 0)}
-          className="block w-fit max-w-full cursor-pointer"
+          className="block h-full w-full cursor-pointer"
         >
           <img
-            src={images[0]}
+            src={optimizeImage(images[0])}
             alt="Attachment"
-            className="block max-h-[510px] max-w-full rounded-2xl border border-black/10 object-contain dark:border-neutral-800"
+            loading={eagerFirstImage ? "eager" : "lazy"}
+            decoding="async"
+            className="block h-auto w-full max-h-[70vh] rounded-2xl border border-black/10 object-contain dark:border-neutral-800"
           />
         </button>
       </div>
@@ -47,12 +40,7 @@ export default function ImageCarousel({ images, onImageClick, className = '' }) 
   if (count === 2) {
     return (
       <div className={`max-w-[520px] ${className}`}>
-        <div
-          style={{
-            aspectRatio: firstRatio ? clamp(firstRatio * 2, 4 / 3, 2) : 16 / 9,
-          }}
-          className="grid w-full grid-cols-2 grid-rows-1 gap-0.5 overflow-hidden rounded-2xl border border-black/10 dark:border-neutral-800"
-        >
+        <div className="grid w-full grid-cols-2 grid-rows-1 gap-0.5 overflow-hidden rounded-2xl border border-black/10 dark:border-neutral-800">
           {images.map((src, i) => (
             <button
               type="button"
@@ -61,10 +49,11 @@ export default function ImageCarousel({ images, onImageClick, className = '' }) 
               className="h-full min-h-0 w-full cursor-pointer overflow-hidden bg-neutral-100 dark:bg-neutral-950"
             >
               <img
-                src={src}
+                src={optimizeImage(src)}
                 alt={`Attachment ${i + 1} of ${count}`}
-                onLoad={i === 0 ? handleFirstLoad : undefined}
-                className="h-full w-full object-cover"
+                loading={eagerFirstImage && i === 0 ? "eager" : "lazy"}
+                decoding="async"
+                className="block h-auto w-full max-h-[70vh] object-contain"
               />
             </button>
           ))}
@@ -109,10 +98,12 @@ export default function ImageCarousel({ images, onImageClick, className = '' }) 
               className="shrink-0 cursor-pointer snap-start"
             >
               <img
-                src={src}
+                src={optimizeImage(src)}
                 alt={`Attachment ${i + 1} of ${count}`}
+                loading={eagerFirstImage && i === 0 ? "eager" : "lazy"}
+                decoding="async"
                 onLoad={updateArrows}
-                className="block h-[300px] w-auto max-w-none rounded-2xl border border-black/10 object-cover dark:border-neutral-800 sm:h-[410px]"
+                className="block h-auto w-full max-h-[70vh] rounded-2xl border border-black/10 object-contain dark:border-neutral-800"
               />
             </button>
           ))}

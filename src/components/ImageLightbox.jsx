@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { optimizeImage } from "../utils/image";
 
 export default function ImageLightbox({ images, currentIndex, onClose, onPrevious, onNext }) {
   useEffect(() => {
@@ -49,9 +50,11 @@ export default function ImageLightbox({ images, currentIndex, onClose, onPreviou
       )}
       <div className="flex max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] items-center justify-center">
         <img
-          src={images[currentIndex]}
+          src={optimizeImage(images[currentIndex], 1200)}
           alt="Expanded attachment"
-          className="max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] object-contain rounded-xl shadow-2xl"
+          loading="lazy"
+          decoding="async"
+          className="block h-auto w-full max-h-[70vh] max-w-[calc(100vw-2rem)] rounded-xl object-contain shadow-2xl"
         />
       </div>
       {images.length > 1 && (

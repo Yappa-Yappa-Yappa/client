@@ -2,6 +2,7 @@ import { Repeat2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getRepostsByUser } from "../../api/repost";
+import { optimizeImage } from "../../utils/image";
 
 export default function ProfileReposts() {
   const { username } = useParams();
@@ -65,7 +66,7 @@ export default function ProfileReposts() {
             <div className="h-9 w-9 overflow-hidden rounded-full bg-indigo-500/20 text-center font-bold text-indigo-600 dark:text-indigo-300">
               {post.user?.imageUrl ? (
                 <img
-                  src={post.user.imageUrl}
+                  src={optimizeImage(post.user.imageUrl, 96)}
                   alt={post.user.name || "Profile"}
                   className="h-full w-full object-cover"
                 />
@@ -92,9 +93,12 @@ export default function ProfileReposts() {
               {post.images.map((image) => (
                 <img
                   key={image.id || image.url}
-                  src={image.url}
+                  src={optimizeImage(image.url)}
                   alt="Post attachment"
-                  className="max-h-80 w-full rounded-xl object-cover"
+                  loading="lazy"
+                  decoding="async"
+                  style={image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : undefined}
+                  className="block h-auto w-full max-h-[70vh] rounded-xl object-contain"
                 />
               ))}
             </div>

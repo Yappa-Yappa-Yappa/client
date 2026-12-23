@@ -24,6 +24,7 @@ import {
 import ProfileSkeleton from "../components/ProfileSkeleton";
 import EditProfileModal from "../components/EditProfileModal";
 import ProfileTabs from "../components/ProfileTabs";
+import { optimizeImage } from "../utils/image";
 
 const createCroppedImage = (imageSrc, pixelCrop) =>
   new Promise((resolve, reject) => {
@@ -322,7 +323,7 @@ export default function Profile() {
             <div className="w-full h-full bg-indigo-100 dark:bg-indigo-950 rounded-full overflow-hidden ring-4 ring-white/70 dark:ring-neutral-800">
               {profile.imageUrl ? (
                 <img
-                  src={profile.imageUrl}
+                  src={optimizeImage(profile.imageUrl, 96)}
                   alt={profile.name || "Profile"}
                   className="w-full h-full object-cover"
                 />

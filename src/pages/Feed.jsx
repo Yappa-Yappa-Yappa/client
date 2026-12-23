@@ -31,6 +31,7 @@ import YapLogo from "../assets/icons/yappa-blob.png";
 import MobileDrawer from "../components/layout/MobileDrawer";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../utils/toast";
 import { getRateLimitMessage } from "../utils/errors";
+import { optimizeImage } from "../utils/image";
 
 const formatRelativeTime = (dateValue) => {
   if (!dateValue) return "Recently";
@@ -137,6 +138,7 @@ export default function Feed({ feedType = "for-you" }) {
 
   const fileInputRef = useRef(null);
   const loadingMoreRef = useRef(false);
+  const sentinelRef = useRef(null);
   const composerRef = useRef(null);
 
   // Grow the composer with its content (and shrink it back after posting).
@@ -192,7 +194,7 @@ export default function Feed({ feedType = "for-you" }) {
         if (pageNum > 1) loadingMoreRef.current = false;
       }
     },
-    [user, feedType],
+    [feedType, setError, setHasMore, setLoading, setPage, setPosts],
   );
 
   useEffect(() => {
@@ -334,10 +336,9 @@ export default function Feed({ feedType = "for-you" }) {
     }
   };
 
-  const handleFavorite = async (postId, isFavorited) => {
+  const handleFavoriteToggle = useCallback(async (postId, isFavorited) => {
     if (!postId || favoritingPostIds.has(postId)) return;
 
-    const previousPosts = posts;
     setFavoritingPostIds((ids) => new Set(ids).add(postId));
     setPosts((prevPosts) =>
       prevPosts.map((post) =>
@@ -351,7 +352,11 @@ export default function Feed({ feedType = "for-you" }) {
       showSuccessToast(isFavorited ? "Removed from favorites." : "Saved to favorites.");
     } catch (err) {
       console.error("Failed to update post favorite", err);
-      setPosts(previousPosts);
+      setPosts((currentPosts) =>
+        currentPosts.map((post) =>
+          (post._id || post.id) === postId ? { ...post, isFavorited } : post,
+        ),
+      );
       showErrorToast(getRateLimitMessage(err, "Failed to update the post favorite."));
     } finally {
       setFavoritingPostIds((ids) => {
@@ -360,7 +365,7 @@ export default function Feed({ feedType = "for-you" }) {
         return nextIds;
       });
     }
-  };
+  }, [favoritingPostIds, setFavoritingPostIds, setPosts]);
 
   const handleRepost = async (postId, isReposted) => {
     if (!postId || repostingPostIds.has(postId)) return;
@@ -399,7 +404,7 @@ export default function Feed({ feedType = "for-you" }) {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = useCallback(async (id) => {
     try {
       await deleteFeed(id);
       setPosts((prevPosts) => prevPosts.filter((post) => (post._id || post.id) !== id));
@@ -408,20 +413,20 @@ export default function Feed({ feedType = "for-you" }) {
       console.error("Failed to delete post:", err);
       showErrorToast("Could not delete post.");
     }
-  };
+  }, [setPosts]);
 
-  const startEditing = (post) => {
+  const startEditing = useCallback((post) => {
     setEditingPostId(post._id || post.id);
     setEditText(post.content || "");
     setOpenMenuPostId(null);
-  };
+  }, [setEditingPostId, setEditText, setOpenMenuPostId]);
 
-  const cancelEditing = () => {
+  const cancelEditing = useCallback(() => {
     setEditingPostId(null);
     setEditText("");
-  };
+  }, [setEditText, setEditingPostId]);
 
-  const handleEdit = async (postId) => {
+  const handleEdit = useCallback(async (postId) => {
     if (!editText.trim()) return;
 
     try {
@@ -444,28 +449,26 @@ export default function Feed({ feedType = "for-you" }) {
       console.error("Failed to edit post:", err);
       showErrorToast(getRateLimitMessage(err, "Could not edit Yap."));
     }
-  };
+  }, [cancelEditing, editText, setPosts]);
 
-  const handleLikeToggle = async (postId, isLiked) => {
+  const handleLikeToggle = useCallback(async (postId, isLiked) => {
     if (!postId || likingPostIds.has(postId)) return;
 
-    const previousPosts = posts;
-    const currentPost = posts.find((post) => (post._id || post.id) === postId);
-    const currentCount = currentPost?._count?.likes ?? currentPost?.likes ?? 0;
-    const nextCount = Math.max(0, currentCount + (isLiked ? -1 : 1));
+    let previousCount = 0;
 
     setLikingPostIds((ids) => new Set(ids).add(postId));
     setPosts((prevPosts) =>
-      prevPosts.map((post) =>
-        (post._id || post.id) === postId
-          ? {
-              ...post,
-              isLiked: !isLiked,
-              likes: nextCount,
-              _count: { ...post._count, likes: nextCount },
-            }
-          : post,
-      ),
+      prevPosts.map((post) => {
+        if ((post._id || post.id) !== postId) return post;
+        previousCount = post._count?.likes ?? post.likes ?? 0;
+        const nextCount = Math.max(0, previousCount + (isLiked ? -1 : 1));
+        return {
+          ...post,
+          isLiked: !isLiked,
+          likes: nextCount,
+          _count: { ...post._count, likes: nextCount },
+        };
+      }),
     );
 
     try {
@@ -473,7 +476,18 @@ export default function Feed({ feedType = "for-you" }) {
       else await likePost(postId);
     } catch (err) {
       console.error("Failed to update like state:", err);
-      setPosts(previousPosts);
+      setPosts((currentPosts) =>
+        currentPosts.map((post) =>
+          (post._id || post.id) === postId
+            ? {
+                ...post,
+                isLiked,
+                likes: previousCount,
+                _count: { ...post._count, likes: previousCount },
+              }
+            : post,
+        ),
+      );
       showErrorToast(getRateLimitMessage(err, "Could not update like."));
     } finally {
       setLikingPostIds((ids) => {
@@ -482,16 +496,16 @@ export default function Feed({ feedType = "for-you" }) {
         return nextIds;
       });
     }
-  };
+  }, [likingPostIds, setLikingPostIds, setPosts]);
 
   // Lightbox Modal Controls
-  const openModal = (images, index) => {
+  const openModal = useCallback((images, index) => {
     setActiveModal({
       isOpen: true,
       images,
       currentIndex: index,
     });
-  };
+  }, [setActiveModal]);
 
   function closeModal() {
     setActiveModal({ isOpen: false, images: [], currentIndex: 0 });
@@ -516,25 +530,26 @@ export default function Feed({ feedType = "for-you" }) {
     if (count === 5) return "grid-cols-6";
     return "grid-cols-2";
   };
+  const firstImagePostIndex = posts.findIndex(
+    (post) => post.images?.length || post.image || post.imageUrl,
+  );
 
   useEffect(() => {
-    const scrollContainer = document.getElementById("main-scroll-container");
-    if (!scrollContainer) return undefined;
+    const root = document.getElementById("main-scroll-container");
+    const sentinel = sentinelRef.current;
+    if (!root || !sentinel) return undefined;
 
-    const handleScroll = () => {
-      if (
-        scrollContainer.scrollTop + scrollContainer.clientHeight >=
-          scrollContainer.scrollHeight - 300 &&
-        hasMore &&
-        !loading &&
-        !loadingMoreRef.current
-      ) {
-        fetchPosts(page + 1);
-      }
-    };
-    scrollContainer.addEventListener("scroll", handleScroll);
-    handleScroll();
-    return () => scrollContainer.removeEventListener("scroll", handleScroll);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && hasMore && !loading && !loadingMoreRef.current) {
+          fetchPosts(page + 1);
+        }
+      },
+      { root, rootMargin: "300px" },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
   }, [page, hasMore, loading, fetchPosts]);
 
   return (
@@ -562,7 +577,7 @@ export default function Feed({ feedType = "for-you" }) {
           >
             {user?.imageUrl ? (
               <img
-                src={user.imageUrl}
+                src={optimizeImage(user.imageUrl, 96)}
                 alt={user.name || "Profile"}
                 className="h-full w-full object-cover"
               />
@@ -603,7 +618,7 @@ export default function Feed({ feedType = "for-you" }) {
             <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-indigo-500/20 text-center font-bold text-indigo-600 dark:text-indigo-300">
               {user?.imageUrl ? (
                 <img
-                  src={user.imageUrl}
+                  src={optimizeImage(user.imageUrl, 96)}
                   alt={user.name || "Profile"}
                   className="h-full w-full object-cover"
                 />
@@ -709,7 +724,7 @@ export default function Feed({ feedType = "for-you" }) {
 
       {/* Feed List */}
       <div className="space-y-0">
-        {posts.map((post) => {
+        {posts.map((post, postIndex) => {
           const postId = post._id || post.id;
           const authorId = post.userId || post.user?.id || post.authorId;
           const isOwnPost = Boolean(user?.id && authorId === user.id);
@@ -744,7 +759,7 @@ export default function Feed({ feedType = "for-you" }) {
                     <div className="w-10 h-10 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center font-bold text-white text-sm shadow-md">
                       {avatarUrl ? (
                         <img
-                          src={avatarUrl}
+                          src={optimizeImage(avatarUrl, 96)}
                           alt={authorName}
                           className="h-full w-full object-cover"
                         />
@@ -878,6 +893,7 @@ export default function Feed({ feedType = "for-you" }) {
                   images={postImages}
                   onImageClick={(idx) => openModal(postImages, idx)}
                   className="mb-3"
+                  eagerFirstImage={postIndex === firstImagePostIndex}
                 />
               )}
 
@@ -938,7 +954,7 @@ export default function Feed({ feedType = "for-you" }) {
                 <button
                   onClick={(event) => {
                     event.stopPropagation();
-                    handleFavorite(postId, Boolean(post.isFavorited));
+                    handleFavoriteToggle(postId, Boolean(post.isFavorited));
                   }}
                   disabled={favoritingPostIds.has(postId)}
                   aria-label={post.isFavorited ? "Remove post from favorites" : "Save post"}
@@ -956,6 +972,8 @@ export default function Feed({ feedType = "for-you" }) {
           );
         })}
       </div>
+
+      <div ref={sentinelRef} aria-hidden="true" />
 
       {loading && posts.length > 0 && (
         <div className="flex justify-center py-6">

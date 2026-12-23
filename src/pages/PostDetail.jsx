@@ -27,6 +27,7 @@ import ReportModal from "../components/ReportModal";
 import { useAuth } from "../hooks/useAuth";
 import { getRateLimitMessage } from "../utils/errors";
 import { showErrorToast, showSuccessToast } from "../utils/toast";
+import { optimizeImage } from "../utils/image";
 
 export default function PostDetail() {
   const { id } = useParams();
@@ -301,7 +302,7 @@ export default function PostDetail() {
             <div className="h-10 w-10 overflow-hidden rounded-full bg-indigo-500/20 text-center font-bold text-indigo-600">
               {post.user?.imageUrl ? (
                 <img
-                  src={post.user.imageUrl}
+                  src={optimizeImage(post.user.imageUrl, 96)}
                   alt={post.user.name}
                   className="h-full w-full object-cover"
                 />

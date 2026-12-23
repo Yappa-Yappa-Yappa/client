@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { getPostsByUser } from "../../api/post";
+import { optimizeImage } from "../../utils/image";
 
 export default function ProfileMedia() {
   const { profile } = useOutletContext();
@@ -66,13 +67,16 @@ export default function ProfileMedia() {
           key={image.id || `${image.postId}-${image.url}`}
           to={`/post/${image.postId}`}
           state={{ from: `/profile/${profile.username}/media` }}
-          className="group aspect-square overflow-hidden bg-neutral-100 dark:bg-neutral-950"
+          className="group overflow-hidden bg-neutral-100 dark:bg-neutral-950"
           aria-label="Open post"
         >
           <img
-            src={image.url}
+            src={optimizeImage(image.url)}
             alt="Post media"
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            loading="lazy"
+            decoding="async"
+            style={image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : undefined}
+            className="block h-auto w-full max-h-[70vh] object-contain transition duration-300 group-hover:scale-105"
           />
         </Link>
       ))}

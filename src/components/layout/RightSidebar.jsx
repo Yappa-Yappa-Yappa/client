@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { getTrendingPosts } from "../../api/post";
 import { followUser, getSuggested, unfollowUser } from "../../api/follow";
 import { Fragment } from "react";
+import { optimizeImage } from "../../utils/image";
 
 const links = [
   { to: "/en/terms", label: "Terms" },
@@ -195,7 +196,7 @@ export default function RightSidebar() {
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-500/15 font-bold text-indigo-600 dark:text-indigo-300">
                     {suggestion.imageUrl ? (
                       <img
-                        src={suggestion.imageUrl}
+                        src={optimizeImage(suggestion.imageUrl, 96)}
                         alt={suggestion.name || "Yapper"}
                         className="h-full w-full object-cover"
                       />

@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import YapLogo from "../assets/icons/yappa-blob.png";
 import NotificationSkeleton from "../components/NotificationSkeleton";
 import { useNotifications } from "../hooks/useNotifications";
+import { optimizeImage } from "../utils/image";
 
 const relativeTime = (value) => {
   const seconds = Math.max(
@@ -135,7 +136,7 @@ export default function Notification() {
                     <div className="h-full w-full overflow-hidden rounded-full">
                       {notification.actor?.imageUrl ? (
                         <img
-                          src={notification.actor.imageUrl}
+                          src={optimizeImage(notification.actor.imageUrl, 96)}
                           alt={actorName}
                           className="h-full w-full object-cover"
                         />

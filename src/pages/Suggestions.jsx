@@ -2,6 +2,7 @@ import { ArrowLeft, LoaderCircle, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { followUser, getSuggested, unfollowUser } from "../api/follow";
+import { optimizeImage } from "../utils/image";
 
 export default function Suggestions() {
   const [suggestions, setSuggestions] = useState([]);
@@ -102,7 +103,7 @@ export default function Suggestions() {
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-500/20 font-bold text-indigo-600 dark:text-indigo-300">
                       {suggestion.imageUrl ? (
                         <img
-                          src={suggestion.imageUrl}
+                          src={optimizeImage(suggestion.imageUrl, 96)}
                           alt={suggestion.name || "Yapper"}
                           className="h-full w-full object-cover"
                         />

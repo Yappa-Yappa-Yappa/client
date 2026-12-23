@@ -8,6 +8,7 @@ import {
   unfollowUser,
 } from "../api/follow";
 import { useAuth } from "../hooks/useAuth";
+import { optimizeImage } from "../utils/image";
 
 export default function Friend() {
   const { username } = useParams();
@@ -235,7 +236,7 @@ export default function Friend() {
                     <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-indigo-500/20 text-center font-bold text-indigo-600 dark:text-indigo-300">
                       {user.imageUrl ? (
                         <img
-                          src={user.imageUrl}
+                          src={optimizeImage(user.imageUrl, 96)}
                           alt={user.name || "Yapper"}
                           className="h-full w-full object-cover"
                         />

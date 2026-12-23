@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getFavorites, removeFavorite } from "../api/favorite";
 import { showSuccessToast } from "../utils/toast";
+import { optimizeImage } from "../utils/image";
 
 const formatRelativeTime = (dateValue) => {
   if (!dateValue) return "Recently";
@@ -134,11 +135,13 @@ export default function Favorite() {
                   className="block w-full text-left"
                 >
                   {image && (
-                    <div className="relative h-44 overflow-hidden bg-neutral-100 dark:bg-neutral-950">
+                    <div className="relative overflow-hidden bg-neutral-100 dark:bg-neutral-950">
                       <img
-                        src={image}
+                        src={optimizeImage(image)}
                         alt=""
-                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                        loading="lazy"
+                        decoding="async"
+                        className="block h-auto w-full max-h-[70vh] object-contain transition-transform duration-300 hover:scale-105"
                       />
                       <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-black/90 px-2 py-1 text-xs text-white">
                         <ImageIcon className="h-3.5 w-3.5" />
@@ -151,7 +154,7 @@ export default function Favorite() {
                       <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-indigo-600 text-xs font-bold text-white">
                         {post.user?.imageUrl ? (
                           <img
-                            src={post.user.imageUrl}
+                            src={optimizeImage(post.user.imageUrl, 96)}
                             alt={authorName}
                             className="h-full w-full object-cover"
                           />

@@ -2,6 +2,7 @@ import { ArrowUpRight, ChartColumn, Flame, Heart, MessageCircle } from "lucide-r
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getTrendingPosts } from "../api/post";
+import { optimizeImage } from "../utils/image";
 
 const formatDate = (date) =>
   new Intl.DateTimeFormat(undefined, {
@@ -107,7 +108,7 @@ export default function Trending() {
                     <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-500/15 font-bold text-indigo-600 dark:text-indigo-300">
                       {post.user?.imageUrl ? (
                         <img
-                          src={post.user.imageUrl}
+                          src={optimizeImage(post.user.imageUrl, 96)}
                           alt={post.user.name || "Yapper"}
                           className="h-full w-full object-cover"
                         />
@@ -132,9 +133,11 @@ export default function Trending() {
 
                   {post.images?.[0]?.url && (
                     <img
-                      src={post.images[0].url}
+                      src={optimizeImage(post.images[0].url)}
                       alt=""
-                      className="mt-3 max-h-52 w-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                      className="mt-3 block h-auto w-full max-h-[70vh] object-contain"
                     />
                   )}
 

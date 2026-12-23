@@ -8,6 +8,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useNotifications } from "../../hooks/useNotifications";
 import Logout from "../../pages/auth/Logout";
 import { getSidebarItems } from "../../config/menuItems";
+import { optimizeImage } from "../../utils/image";
 
 const socketUrl = import.meta.env.VITE_BACKEND_URL?.replace(/\/api\/?$/, "");
 const mobileGlassClass =
@@ -129,7 +130,7 @@ export default function Sidebar() {
             <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-500/20 font-bold text-indigo-600 dark:text-indigo-300">
               {user.imageUrl ? (
                 <img
-                  src={user.imageUrl}
+                  src={optimizeImage(user.imageUrl, 96)}
                   alt={user.name || "Profile"}
                   className="h-full w-full object-cover"
                 />
